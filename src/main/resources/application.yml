@@ -1,0 +1,92 @@
+# Application Configuration
+spring:
+  application:
+    name: document-migration-service
+  
+  # Database Configuration (PostgreSQL)
+  datasource:
+    jdbc-url: jdbc:postgresql://<POSTGRES_HOST>:<POSTGRES_PORT>/<POSTGRES_DB>
+    url: jdbc:postgresql://<POSTGRES_HOST>:<POSTGRES_PORT>/<POSTGRES_DB>
+    username: <POSTGRES_USER>
+    password: <POSTGRES_PASSWORD>
+    driver-class-name: org.postgresql.Driver
+  
+  # JPA/Hibernate Configuration
+  jpa:
+    show-sql: true
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: none
+      naming:
+        physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          batch_size: 1000
+          lob:
+            non_contextual_creation: true
+        order_inserts: true
+        order_updates: true
+        batch_versioned_data: true
+        generate_statistics: false
+  
+  # File Upload Configuration
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+
+# Server Configuration
+server:
+  port: 8080
+
+# Source Database Configuration (Microsoft SQL Server)
+# Two separate databases for DOCHEADER and DOCUMENTS
+source:
+  doc-header:
+    jdbc-url: jdbc:sqlserver://;serverName=<MSSQL_HOST>;databaseName=<MSSQL_DB_DOCHEADER>;encrypt=true;trustServerCertificate=true
+    username: <MSSQL_USER>
+    password: <MSSQL_PASSWORD>
+    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+  documents:
+    jdbc-url: jdbc:sqlserver://;serverName=<MSSQL_HOST>;databaseName=<MSSQL_DB_DOCUMENTS>;encrypt=true;trustServerCertificate=true
+    username: <MSSQL_USER>
+    password: <MSSQL_PASSWORD>
+    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+
+# Migration Configuration
+# IMPORTANT: batch-size is the number of document GROUPS to process per batch
+# Each group is always processed completely, regardless of how many pages it contains
+# Example: batch-size=100 means process 100 groups at a time
+#          If group 1 has 10 pages, all 10 pages are loaded and processed together
+migration:
+  batch-size: 100
+  enable-parallel-processing: false
+  max-threads: 10
+  temp-dir: /tmp/migration
+  dry-run: false
+
+# PDF Conversion Configuration
+pdf:
+  image-dpi: 300
+  compression-quality: 0.85
+
+# Logging Configuration
+logging:
+  level:
+    root: INFO
+    com.civi.migration: DEBUG
+    org.springframework.web: INFO
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+
+# Actuator Configuration (Optional - for monitoring)
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always

@@ -1,0 +1,58 @@
+-- Create DOCUMENT_MIGRATION table to track migrated documents
+-- This table stores metadata about documents that have been migrated to S3
+
+CREATE TABLE DOCUMENT_MIGRATION (
+    MIGRATION_ID BIGINT IDENTITY(1,1) PRIMARY KEY,
+    TAXID VARCHAR(50) NOT NULL,
+    TAXYEAR VARCHAR(10),
+    DOCDESC VARCHAR(255),
+    DOCTYPE VARCHAR(10),
+    BATCHID INT,
+    SOURCE_DOCIDS VARCHAR(1000),
+    PAGE_COUNT INT,
+    DOCUMENT_COUNT INT,
+    PROCESSING_TIME_MS BIGINT,
+    S3_BUCKET VARCHAR(255),
+    S3_KEY VARCHAR(500),
+    S3_URL VARCHAR(1000),
+    FILE_SIZE_BYTES BIGINT,
+    ORIGINAL_FILETYPE VARCHAR(50),
+    MIGRATION_STATUS VARCHAR(20) NOT NULL,
+    ERROR_MESSAGE TEXT,
+    CREATED_DATE DATETIME2 DEFAULT GETDATE(),
+    CREATED_BY VARCHAR(100) DEFAULT 'SYSTEM'
+);
+
+-- Create indexes for better query performance
+CREATE INDEX IDX_DOCUMENT_MIGRATION_TAXID ON DOCUMENT_MIGRATION(TAXID);
+CREATE INDEX IDX_DOCUMENT_MIGRATION_TAXYEAR ON DOCUMENT_MIGRATION(TAXYEAR);
+CREATE INDEX IDX_DOCUMENT_MIGRATION_STATUS ON DOCUMENT_MIGRATION(MIGRATION_STATUS);
+CREATE INDEX IDX_DOCUMENT_MIGRATION_COMPOSITE ON DOCUMENT_MIGRATION(TAXID, TAXYEAR, DOCDESC, DOCTYPE, BATCHID);
+
+-- Create unique constraint to prevent duplicate migrations
+CREATE UNIQUE INDEX UNQ_DOCUMENT_MIGRATION_GROUP 
+ON DOCUMENT_MIGRATION(TAXID, TAXYEAR, DOCDESC, DOCTYPE, BATCHID, MIGRATION_STATUS)
+WHERE MIGRATION_STATUS = 'COMPLETED';
+
+-- Add comments (SQL Server extended properties)
+EXEC sp_addextendedproperty 
+    @name = N'MS_Description', 
+    @value = N'Stores metadata for documents migrated from database to AWS S3', 
+    @level0type = N'SCHEMA', @level0name = 'dbo',
+    @level1type = N'TABLE',  @level1name = 'DOCUMENT_MIGRATION';
+
+EXEC sp_addextendedproperty 
+    @name = N'MS_Description', 
+    @value = N'Comma-separated list of source DOCIDs that were merged', 
+    @level0type = N'SCHEMA', @level0name = 'dbo',
+    @level1type = N'TABLE',  @level1name = 'DOCUMENT_MIGRATION',
+    @level2type = N'COLUMN', @level2name = 'SOURCE_DOCIDS';
+
+-- Sample query to check migration status
+-- SELECT 
+--     MIGRATION_STATUS,
+--     COUNT(*) AS COUNT,
+--     SUM(PAGE_COUNT) AS TOTAL_PAGES,
+--     SUM(FILE_SIZE_BYTES) / 1024 / 1024 AS TOTAL_SIZE_MB
+-- FROM DOCUMENT_MIGRATION
+-- GROUP BY MIGRATION_STATUS;

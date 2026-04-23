@@ -1,0 +1,48 @@
+# Maven
+target/
+*.jar
+*.war
+*.ear
+*.class
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+
+# Eclipse
+.classpath
+.project
+.settings/
+bin/
+
+# VS Code
+.vscode/
+
+# Spring Boot
+spring-boot-*.log
+*.log
+
+# Temporary files
+*.tmp
+*.temp
+/tmp/
+
+# Migration temporary directory
+/migration/
+
+# OS specific
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Application specific
+application-local.properties
+application-dev.properties
+
+# Sensitive files
+*credentials*
+*secrets*
